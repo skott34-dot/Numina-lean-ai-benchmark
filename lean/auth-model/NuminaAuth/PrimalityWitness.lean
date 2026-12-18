@@ -1,0 +1,307 @@
+/-
+  Pocklington / Lucas witness DATA, verified in Lean — Phase 2,
+  step 2 (partial), custom from-scratch, core-only Lean 4.35.0,
+  Oct 24, 2026. NO Mathlib, NO `sorry`, no new axioms.
+
+  What is PROVED here, exactly, and nothing more:
+  * Factorisation equalities (by `decide`, i.e. kernel integer
+    arithmetic): p-1, R71-1, C35-1, and L-1, with the factor
+    lists below. These are equalities of integers, not
+    primality claims about any factor.
+  * Witness powmod VALUES, by `rfl` (kernel evaluation of the
+    verified binary powmod in PowModBin.lean / PowModBinGen.lean):
+    for p, witness g = 2, with g^(p-1) = 1 and the exact values
+    of g^((p-1)/q) for q in {2, 3, 65147, R71}, each ≠ 1;
+    for R71, witness g = 2, with g^(R71-1) = 1 and the exact
+    values of g^((R71-1)/q) for every q in the R71-1 factor
+    list, each ≠ 1; for C35, witness g = 7, likewise.
+    By powModBin_eq / powModBinGen_eq, each value equality
+    is also an equality (g^n) % modulus = value, i.e. a genuine
+    modular-power statement, not just a loop output.
+
+  What is NOT proved here, and why primality remains OPEN:
+  * The Pocklington / Lucas theorem itself is NOT in this
+    file and NOT in core Lean as used here: the argument that
+    a witness plus a complete prime factorisation forces the
+    modulus prime needs multiplicative order mod n, order
+    divisibility, and prime-power extraction, none of which
+    is formalized here. Witness values alone do not prove
+    primality without that theorem.
+  * Recursive primality certificates for the factors are NOT
+    in this file: 65147, 353, 57467, 132049, 1923133,
+    31757755568855353, C35, 75707, 72106336199,
+    1919519569386763 are NOT proved prime in Lean here
+    (their primality is external sympy data only, recorded
+    in the progress note, not a Lean theorem), and the next
+    recursion level (e.g. C35's factors' minus-one
+    factorisations, and 72106336199-1 / 1919519569386763-1)
+    is not supplied at all.
+  * For L, the situation is worse: L-1 = 2^2 * 3 * 11 * R74
+    is proved here as an integer equality, but R74 is
+    composite externally (sympy isprime: False) and
+    unfactored (no factor found by trial division to 10^6,
+    Pollard p-1 to 5*10^6, or Pollard rho attempts in this
+    task), so even the first factorisation step for a Lucas
+    certificate for L is incomplete. No witness for L is
+    claimed here.
+  Hence: primality of p and of L remains OPEN. Do NOT cite
+  this file as a primality proof, and do NOT cite RFC 8032
+  external knowledge, sympy, or these witness values as one.
+  No private key, secret scalar value, or signature is created
+  or disclosed.
+-/
+
+import NuminaAuth.PowModBinGen
+
+namespace ModPField
+
+/- Kernel evaluation of the 255-bit powmod needs more than the
+   default recursion depth (the loop unfolds ~255 steps). -/
+set_option maxRecDepth 10000
+
+/-- p - 1, completely factored into the factors on file
+    (R71's own primality is NOT proved here). -/
+theorem p_minus_one_factor :
+    primeP - 1 = 2 ^ 2 * 3 * 65147 *
+      74058212732561358302231226437062788676166966415465897661863160754340907 := by
+  decide
+
+/-- Witness g = 2 for p: 2^(p-1) = 1 mod p. -/
+theorem p_witness_full :
+    powModBin 2 57896044618658097711785492504343953926634992332820282019728792003956564819948 = 1 := rfl
+
+/-- 2^((p-1)/2) mod p = p-1 (i.e. -1), hence ≠ 1. -/
+theorem p_witness_half_val :
+    powModBin 2 28948022309329048855892746252171976963317496166410141009864396001978282409974
+      = 57896044618658097711785492504343953926634992332820282019728792003956564819948 := rfl
+
+theorem p_witness_half_ne_one :
+    powModBin 2 28948022309329048855892746252171976963317496166410141009864396001978282409974 ≠ 1 := by
+  rw [p_witness_half_val]
+  decide
+
+/-- 2^((p-1)/3) mod p, exact value, hence ≠ 1. -/
+theorem p_witness_third_val :
+    powModBin 2 19298681539552699237261830834781317975544997444273427339909597334652188273316
+      = 25380276437079137597092236364571181010632177832931468165172742469126098314552 := rfl
+
+theorem p_witness_third_ne_one :
+    powModBin 2 19298681539552699237261830834781317975544997444273427339909597334652188273316 ≠ 1 := by
+  rw [p_witness_third_val]
+  decide
+
+/-- 2^((p-1)/65147) mod p, exact value, hence ≠ 1. -/
+theorem p_witness_65147_val :
+    powModBin 2 888698552790736299626774717244753464114003596985590771942357929052090884
+      = 22602559476203468486837656474023958799180643873278202064348025470901666305470 := rfl
+
+theorem p_witness_65147_ne_one :
+    powModBin 2 888698552790736299626774717244753464114003596985590771942357929052090884 ≠ 1 := by
+  rw [p_witness_65147_val]
+  decide
+
+/-- 2^((p-1)/R71) mod p: the exponent is only 781764, since
+    (p-1)/R71 = 2^2 * 3 * 65147 = 781764. Exact value, ≠ 1. -/
+theorem p_witness_r71_val :
+    powModBin 2 781764
+      = 427094198651976259540344842774561673889945192655078505504941250475370961481 := rfl
+
+theorem p_witness_r71_ne_one :
+    powModBin 2 781764 ≠ 1 := by
+  rw [p_witness_r71_val]
+  decide
+
+/-- R71 - 1, completely factored into the factors on file
+    (C35's own primality is NOT proved here; the earlier
+    on-file partial factorisation 2*3*353*57467*R63 is
+    superseded by this complete list, since R63 =
+    132049 * 1923133 * 31757755568855353 * C35). -/
+theorem r71_minus_one_factor :
+    (74058212732561358302231226437062788676166966415465897661863160754340907 : Int) - 1
+      = 2 * 3 * 353 * 57467 * 132049 * 1923133 * 31757755568855353 *
+        75445702479781427272750846543864801 := by
+  decide
+
+/-- Witness g = 2 for R71: 2^(R71-1) = 1 mod R71. -/
+theorem r71_witness_full :
+    powModBinGen 74058212732561358302231226437062788676166966415465897661863160754340907 2
+      74058212732561358302231226437062788676166966415465897661863160754340906 = 1 := rfl
+
+theorem r71_witness_2_val :
+    powModBinGen 74058212732561358302231226437062788676166966415465897661863160754340907 2
+      37029106366280679151115613218531394338083483207732948830931580377170453
+      = 74058212732561358302231226437062788676166966415465897661863160754340906 := rfl
+
+theorem r71_witness_2_ne_one :
+    powModBinGen 74058212732561358302231226437062788676166966415465897661863160754340907 2
+      37029106366280679151115613218531394338083483207732948830931580377170453 ≠ 1 := by
+  rw [r71_witness_2_val]
+  decide
+
+theorem r71_witness_3_val :
+    powModBinGen 74058212732561358302231226437062788676166966415465897661863160754340907 2
+      24686070910853786100743742145687596225388988805155299220621053584780302
+      = 30397109428614726089754189191956088611235801571633239974164411255784155 := rfl
+
+theorem r71_witness_3_ne_one :
+    powModBinGen 74058212732561358302231226437062788676166966415465897661863160754340907 2
+      24686070910853786100743742145687596225388988805155299220621053584780302 ≠ 1 := by
+  rw [r71_witness_3_val]
+  decide
+
+theorem r71_witness_353_val :
+    powModBinGen 74058212732561358302231226437062788676166966415465897661863160754340907 2
+      209796636636151156663544550813209033076960244803019540118592523383402
+      = 8562916886866218785688304546164188478888058893729309188831496247839076 := rfl
+
+theorem r71_witness_353_ne_one :
+    powModBinGen 74058212732561358302231226437062788676166966415465897661863160754340907 2
+      209796636636151156663544550813209033076960244803019540118592523383402 ≠ 1 := by
+  rw [r71_witness_353_val]
+  decide
+
+theorem r71_witness_57467_val :
+    powModBinGen 74058212732561358302231226437062788676166966415465897661863160754340907 2
+      1288708523719027586305727224964984924846728842909250485702458119518
+      = 34423717228876157273670922671787235583289084632054732964365754153055025 := rfl
+
+theorem r71_witness_57467_ne_one :
+    powModBinGen 74058212732561358302231226437062788676166966415465897661863160754340907 2
+      1288708523719027586305727224964984924846728842909250485702458119518 ≠ 1 := by
+  rw [r71_witness_57467_val]
+  decide
+
+theorem r71_witness_132049_val :
+    powModBinGen 74058212732561358302231226437062788676166966415465897661863160754340907 2
+      560838875966961948233089432233964578877287722099113947563882806794
+      = 54871647690314810166557542068595163151590274869528630571075996285882505 := rfl
+
+theorem r71_witness_132049_ne_one :
+    powModBinGen 74058212732561358302231226437062788676166966415465897661863160754340907 2
+      560838875966961948233089432233964578877287722099113947563882806794 ≠ 1 := by
+  rw [r71_witness_132049_val]
+  decide
+
+theorem r71_witness_1923133_val :
+    powModBinGen 74058212732561358302231226437062788676166966415465897661863160754340907 2
+      38509147694185143878364744631319200843710219946028640589009268082
+      = 52266576830164329332527201090776533817489900267135412990654516667243924 := rfl
+
+theorem r71_witness_1923133_ne_one :
+    powModBinGen 74058212732561358302231226437062788676166966415465897661863160754340907 2
+      38509147694185143878364744631319200843710219946028640589009268082 ≠ 1 := by
+  rw [r71_witness_1923133_val]
+  decide
+
+theorem r71_witness_31757755568855353_val :
+    powModBinGen 74058212732561358302231226437062788676166966415465897661863160754340907 2
+      2331972502653487852620185443007392165117953542933313402
+      = 50366660687963342066214195241331738400016478712605795091965648721912165 := rfl
+
+theorem r71_witness_31757755568855353_ne_one :
+    powModBinGen 74058212732561358302231226437062788676166966415465897661863160754340907 2
+      2331972502653487852620185443007392165117953542933313402 ≠ 1 := by
+  rw [r71_witness_31757755568855353_val]
+  decide
+
+theorem r71_witness_c35_val :
+    powModBinGen 74058212732561358302231226437062788676166966415465897661863160754340907 2
+      981609426360740691344999861639072106
+      = 69490809710348678725736597923071784769591275419387514694139338586948360 := rfl
+
+theorem r71_witness_c35_ne_one :
+    powModBinGen 74058212732561358302231226437062788676166966415465897661863160754340907 2
+      981609426360740691344999861639072106 ≠ 1 := by
+  rw [r71_witness_c35_val]
+  decide
+
+/-- C35 - 1, completely factored into the factors on file
+    (72106336199's and 1919519569386763's own primality is
+    NOT proved here). -/
+theorem c35_minus_one_factor :
+    (75445702479781427272750846543864801 : Int) - 1
+      = 2 ^ 5 * 3 ^ 2 * 5 ^ 2 * 75707 * 72106336199 * 1919519569386763 := by
+  decide
+
+/-- Witness g = 7 for C35: 7^(C35-1) = 1 mod C35. -/
+theorem c35_witness_full :
+    powModBinGen 75445702479781427272750846543864801 7
+      75445702479781427272750846543864800 = 1 := rfl
+
+theorem c35_witness_2_val :
+    powModBinGen 75445702479781427272750846543864801 7
+      37722851239890713636375423271932400
+      = 75445702479781427272750846543864800 := rfl
+
+theorem c35_witness_2_ne_one :
+    powModBinGen 75445702479781427272750846543864801 7
+      37722851239890713636375423271932400 ≠ 1 := by
+  rw [c35_witness_2_val]
+  decide
+
+theorem c35_witness_3_val :
+    powModBinGen 75445702479781427272750846543864801 7
+      25148567493260475757583615514621600
+      = 17027744575660264744512945715121884 := rfl
+
+theorem c35_witness_3_ne_one :
+    powModBinGen 75445702479781427272750846543864801 7
+      25148567493260475757583615514621600 ≠ 1 := by
+  rw [c35_witness_3_val]
+  decide
+
+theorem c35_witness_5_val :
+    powModBinGen 75445702479781427272750846543864801 7
+      15089140495956285454550169308772960
+      = 52755092631156469601217826477970212 := rfl
+
+theorem c35_witness_5_ne_one :
+    powModBinGen 75445702479781427272750846543864801 7
+      15089140495956285454550169308772960 ≠ 1 := by
+  rw [c35_witness_5_val]
+  decide
+
+theorem c35_witness_75707_val :
+    powModBinGen 75445702479781427272750846543864801 7
+      996548568557483816196003626400
+      = 57103426308028043857659793617446015 := rfl
+
+theorem c35_witness_75707_ne_one :
+    powModBinGen 75445702479781427272750846543864801 7
+      996548568557483816196003626400 ≠ 1 := by
+  rw [c35_witness_75707_val]
+  decide
+
+theorem c35_witness_72106336199_val :
+    powModBinGen 75445702479781427272750846543864801 7
+      1046311689884858398375200
+      = 72344277920069036431504068385047591 := rfl
+
+theorem c35_witness_72106336199_ne_one :
+    powModBinGen 75445702479781427272750846543864801 7
+      1046311689884858398375200 ≠ 1 := by
+  rw [c35_witness_72106336199_val]
+  decide
+
+theorem c35_witness_1919519569386763_val :
+    powModBinGen 75445702479781427272750846543864801 7
+      39304471641247389600
+      = 33763476511538335360127990623883028 := rfl
+
+theorem c35_witness_1919519569386763_ne_one :
+    powModBinGen 75445702479781427272750846543864801 7
+      39304471641247389600 ≠ 1 := by
+  rw [c35_witness_1919519569386763_val]
+  decide
+
+/-- L - 1, as an integer equality only. R74 =
+    54825799828274713742221110326083289703463002722575057621226901047617077659
+    is composite externally and unfactored, so this equality
+    does NOT start a Lucas certificate for L. -/
+theorem l_minus_one_factor :
+    (2 ^ 252 + 27742317777372353535851937790883648493 : Int) - 1
+      = 2 ^ 2 * 3 * 11 *
+        54825799828274713742221110326083289703463002722575057621226901047617077659 := by
+  decide
+
+end ModPField

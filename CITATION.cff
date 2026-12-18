@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+title: Numina Lean AI Benchmark
+authors:
+  - family-names: Kott
+    given-names: Samuel J.
+    affiliation: SK Consulting LLC dba Numina Labs
+license: MIT
+date-released: 2026-12-18
