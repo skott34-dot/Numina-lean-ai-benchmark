@@ -1,0 +1,28 @@
+name: Reproduction failure
+description: A documented command did not produce the documented result.
+title: "[repro] "
+labels: ["reproduction"]
+body:
+  - type: textarea
+    id: command
+    attributes:
+      label: Exact command
+      description: The command you ran, from which directory.
+      placeholder: python3 python/validate_benchmark.py
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Full output or error
+      description: Paste the complete output, not a summary.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Commit or release tag, Python version, Lean version if relevant, operating system.
+      placeholder: v0.1.1, Python 3.12, Lean 4.35.0, Ubuntu 24.04
+    validations:
+      required: true

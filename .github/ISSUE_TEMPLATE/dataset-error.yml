@@ -1,0 +1,26 @@
+name: Dataset error
+description: A record, hash, split, label, or inventory row is wrong.
+title: "[dataset] "
+labels: ["dataset"]
+body:
+  - type: input
+    id: record
+    attributes:
+      label: Record id or fully qualified name
+      placeholder: Basic.accept_iff
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong
+      description: The field, the current value, and the value you expected, with evidence.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Commit or release tag
+      placeholder: v0.1.1
+    validations:
+      required: true
