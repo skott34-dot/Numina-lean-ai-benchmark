@@ -1,14 +1,15 @@
 {
   "project": "Lean proof first-move classifier (bridge project v0)",
   "attribution": "Samuel J. Kott, Founder, CEO, and Principal Investigator, SK Consulting LLC dba Numina Labs",
-  "date": "2026-12-18",
+  "date": "2027-01-01",
+  "version": "v0.1.1 grouped-split correction rerun (supersedes 2026-12-18 Stage 0 receipt; v0.1.0 tag unchanged)",
   "task": "Predict first proof move (tactic family or term proof) from theorem statement text only",
   "what_was_trained": "Small MLP (4096 hashed n-gram features + structural features -> 128 hidden -> 9 classes) and linear softmax baseline, implemented and trained from scratch in NumPy with Adam, class-weighted cross-entropy, early stopping on validation macro-F1",
   "what_was_not_trained": "No LLM training. No fine-tuning. No pretrained weights. No proof generation or repair. Numina owns 0 LLMs.",
   "compute": {
     "device": "CPU (VM, 4 cores)",
     "cost_usd": 0,
-    "total_wall_seconds": 79.63
+    "total_wall_seconds": 115.56
   },
   "data": {
     "n_examples": 277,
@@ -51,55 +52,55 @@
     },
     "source_files": [
       {
-        "path": "numina-auth-model/NuminaAuth/Basic.lean",
+        "path": "lean/auth-model/NuminaAuth/Basic.lean",
         "sha256": "f169a67d4f5c3a29634ef3200a40da9ef5761888b529761d7022a1824904aa62"
       },
       {
-        "path": "numina-auth-model/NuminaAuth/Ed25519Curve.lean",
+        "path": "lean/auth-model/NuminaAuth/Ed25519Curve.lean",
         "sha256": "0991d3653543ef8f76779cfc703abf22cfb3e463085491768ae28c8779feb005"
       },
       {
-        "path": "numina-auth-model/NuminaAuth/EdwardsAssoc.lean",
+        "path": "lean/auth-model/NuminaAuth/EdwardsAssoc.lean",
         "sha256": "6512f28fc858ca67464c5940deb4bb45991eaea677669b781fa49541bc7c783a"
       },
       {
-        "path": "numina-auth-model/NuminaAuth/EdwardsAssocProof.lean",
+        "path": "lean/auth-model/NuminaAuth/EdwardsAssocProof.lean",
         "sha256": "ac4420fe08fbd26db3c2ec79afb0b7b568f632d9868890d9f45da8108e2763a1"
       },
       {
-        "path": "numina-auth-model/NuminaAuth/EdwardsClosure.lean",
+        "path": "lean/auth-model/NuminaAuth/EdwardsClosure.lean",
         "sha256": "3f4180d90344965ffac3fc903906047c618c67a1bdb6e83fc374f6cd82caef6a"
       },
       {
-        "path": "numina-auth-model/NuminaAuth/FRES25519.lean",
+        "path": "lean/auth-model/NuminaAuth/FRES25519.lean",
         "sha256": "38b215bd5681c1dfc7b425eb6dc6561b90baa178c020a288b619b2043f2d5b82"
       },
       {
-        "path": "numina-auth-model/NuminaAuth/ModPField.lean",
+        "path": "lean/auth-model/NuminaAuth/ModPField.lean",
         "sha256": "6e0684d52e526fe7ca562a318bf6055e97554ea12389b7b71884f09dbf856c10"
       },
       {
-        "path": "numina-auth-model/NuminaAuth/PolyNorm.lean",
+        "path": "lean/auth-model/NuminaAuth/PolyNorm.lean",
         "sha256": "45980eeafbf8688ae227f140585d9145846248bbc33e1ddea734413e4ef6533c"
       },
       {
-        "path": "numina-auth-model/NuminaAuth/PolyNorm7.lean",
+        "path": "lean/auth-model/NuminaAuth/PolyNorm7.lean",
         "sha256": "30544cfae46d547d3a17e99784a510986b9303122ac324b438f6eb14604f2db4"
       },
       {
-        "path": "numina-auth-model/NuminaAuth/PowModBin.lean",
+        "path": "lean/auth-model/NuminaAuth/PowModBin.lean",
         "sha256": "a1828f7f3fc30f379fc1430f7207c667b518b72ac636151629a238de5ef0662b"
       },
       {
-        "path": "numina-auth-model/NuminaAuth/PowModBinGen.lean",
+        "path": "lean/auth-model/NuminaAuth/PowModBinGen.lean",
         "sha256": "8b8d67358a282e5ed16ec5eec9f730ce088b130b6ca3f7bc894c7e621b1c6ddb"
       },
       {
-        "path": "numina-auth-model/NuminaAuth/PrimalityWitness.lean",
+        "path": "lean/auth-model/NuminaAuth/PrimalityWitness.lean",
         "sha256": "104fe3d01809fce7d37a0e4a6035d102fc9295d4224edb94a06d6f2b6c73aced"
       },
       {
-        "path": "numina-production/lean-sightline/Sightline/Calibration.lean",
+        "path": "lean/sightline/Sightline/Calibration.lean",
         "sha256": "51754d8b432277e7a65117c4de9528432f3169d867f6811ac1352059265029ab"
       }
     ],
@@ -108,9 +109,9 @@
       "train": 179,
       "val": 44,
       "test": 54,
-      "method": "stratified by label; test untouched during model selection"
+      "method": "grouped by statement_sha256 (identical statements in one split), label proportions matched, seed 42; published in benchmark/theorems.jsonl; test untouched during model selection"
     },
-    "leakage_controls": "Theorem name removed from features in main model; module feature only in ablation; statement text only, proof body never a feature"
+    "leakage_controls": "Theorem name removed from features in main model; module feature only in ablation; statement text only, proof body never a feature; identical statement text grouped into a single split (260 unique statements, 0 cross-split)"
   },
   "majority_baseline_test": {
     "accuracy": 0.3519,
@@ -120,68 +121,68 @@
   },
   "main_model": {
     "best_epoch": 4,
-    "val_macro_f1": 0.7399578709923538,
+    "val_macro_f1": 0.7017612017612017,
     "n_params": 528137,
     "epochs_run": 65,
     "test": {
-      "accuracy": 0.7222,
-      "top3_accuracy": 0.9259,
-      "macro_f1": 0.688,
-      "log_loss": 1.0842,
+      "accuracy": 0.6667,
+      "top3_accuracy": 0.8519,
+      "macro_f1": 0.5998,
+      "log_loss": 1.366,
       "per_class": {
         "term": {
           "support": 19,
-          "precision": 0.8824,
-          "recall": 0.7895,
-          "f1": 0.8333
+          "precision": 0.7391,
+          "recall": 0.8947,
+          "f1": 0.8095
         },
         "have": {
           "support": 7,
-          "precision": 0.6667,
-          "recall": 0.5714,
-          "f1": 0.6154
+          "precision": 0.5,
+          "recall": 0.2857,
+          "f1": 0.3636
         },
         "decide": {
           "support": 6,
           "precision": 1.0,
-          "recall": 0.8333,
-          "f1": 0.9091
+          "recall": 0.6667,
+          "f1": 0.8
         },
         "rw": {
           "support": 5,
-          "precision": 0.6,
-          "recall": 0.6,
-          "f1": 0.6
+          "precision": 1.0,
+          "recall": 0.8,
+          "f1": 0.8889
         },
         "induction": {
           "support": 5,
-          "precision": 0.5,
-          "recall": 0.8,
-          "f1": 0.6154
+          "precision": 1.0,
+          "recall": 0.4,
+          "f1": 0.5714
         },
         "calc": {
           "support": 4,
-          "precision": 0.6,
-          "recall": 0.75,
-          "f1": 0.6667
+          "precision": 0.6667,
+          "recall": 0.5,
+          "f1": 0.5714
         },
         "simp": {
-          "support": 3,
-          "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0
-        },
-        "apply": {
           "support": 3,
           "precision": 0.25,
           "recall": 0.3333,
           "f1": 0.2857
         },
+        "apply": {
+          "support": 3,
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1": 0.8571
+        },
         "other": {
           "support": 2,
-          "precision": 1.0,
+          "precision": 0.1667,
           "recall": 0.5,
-          "f1": 0.6667
+          "f1": 0.25
         }
       }
     }
@@ -190,76 +191,76 @@
     {
       "variant": "main_mlp_unigram_bigram_name_removed",
       "hidden": 128,
-      "train_wall_seconds": 12.95,
+      "train_wall_seconds": 18.5,
       "best_epoch": 4,
-      "val_macro_f1": 0.7399578709923538,
+      "val_macro_f1": 0.7017612017612017,
       "n_params": 528137,
       "epochs_run": 65,
       "test": {
-        "accuracy": 0.7222,
-        "top3_accuracy": 0.9259,
-        "macro_f1": 0.688,
-        "log_loss": 1.0842
+        "accuracy": 0.6667,
+        "top3_accuracy": 0.8519,
+        "macro_f1": 0.5998,
+        "log_loss": 1.366
       }
     },
     {
       "variant": "linear_softmax_same_features",
       "hidden": 0,
-      "train_wall_seconds": 1.27,
-      "best_epoch": 13,
-      "val_macro_f1": 0.7203649397197784,
+      "train_wall_seconds": 1.98,
+      "best_epoch": 32,
+      "val_macro_f1": 0.6805490805490805,
       "n_params": 37053,
-      "epochs_run": 74,
+      "epochs_run": 93,
       "test": {
-        "accuracy": 0.6852,
-        "top3_accuracy": 0.9074,
-        "macro_f1": 0.5921,
-        "log_loss": 1.3075
+        "accuracy": 0.6667,
+        "top3_accuracy": 0.8889,
+        "macro_f1": 0.5971,
+        "log_loss": 1.3272
       }
     },
     {
       "variant": "mlp_unigram_only",
       "hidden": 128,
-      "train_wall_seconds": 12.97,
-      "best_epoch": 6,
-      "val_macro_f1": 0.7803751803751804,
+      "train_wall_seconds": 13.97,
+      "best_epoch": 13,
+      "val_macro_f1": 0.7601250601250601,
       "n_params": 528137,
-      "epochs_run": 67,
+      "epochs_run": 74,
       "test": {
-        "accuracy": 0.7407,
-        "top3_accuracy": 0.9074,
-        "macro_f1": 0.7115,
-        "log_loss": 1.1769
+        "accuracy": 0.6852,
+        "top3_accuracy": 0.8519,
+        "macro_f1": 0.642,
+        "log_loss": 1.5098
       }
     },
     {
       "variant": "mlp_with_module_feature",
       "hidden": 128,
-      "train_wall_seconds": 12.02,
-      "best_epoch": 0,
-      "val_macro_f1": 0.7106430606430607,
+      "train_wall_seconds": 13.95,
+      "best_epoch": 12,
+      "val_macro_f1": 0.755988455988456,
       "n_params": 529801,
-      "epochs_run": 61,
+      "epochs_run": 73,
       "test": {
-        "accuracy": 0.5556,
-        "top3_accuracy": 0.8333,
-        "macro_f1": 0.4776,
-        "log_loss": 1.7078
+        "accuracy": 0.6852,
+        "top3_accuracy": 0.9259,
+        "macro_f1": 0.6461,
+        "log_loss": 1.4653
       }
     },
     {
       "variant": "mlp_with_theorem_name_leakage_check",
       "hidden": 128,
-      "train_wall_seconds": 12.97,
-      "best_epoch": 9,
-      "val_macro_f1": 0.734541847041847,
+      "train_wall_seconds": 12.06,
+      "best_epoch": 4,
+      "val_macro_f1": 0.7017612017612017,
       "n_params": 528137,
-      "epochs_run": 70,
+      "epochs_run": 65,
       "test": {
-        "accuracy": 0.8333,
-        "top3_accuracy": 0.9074,
-        "macro_f1": 0.7885,
-        "log_loss": 0.932
+        "accuracy": 0.6667,
+        "top3_accuracy": 0.8519,
+        "macro_f1": 0.5998,
+        "log_loss": 1.3932
       }
     }
   ],
@@ -269,360 +270,420 @@
       "Calibration"
     ],
     "n_test": 48,
-    "best_epoch": 8,
-    "val_macro_f1": 0.7152263374485597,
+    "best_epoch": 170,
+    "val_macro_f1": 0.680930180930181,
     "n_params": 528137,
-    "epochs_run": 69,
+    "epochs_run": 231,
     "test": {
-      "accuracy": 0.0417,
-      "top3_accuracy": 0.625,
-      "macro_f1": 0.0145,
-      "log_loss": 3.3509
+      "accuracy": 0.0208,
+      "top3_accuracy": 0.5208,
+      "macro_f1": 0.0063,
+      "log_loss": 6.0364
     },
     "note": "Unseen-file generalization. Label distribution shifts hard (PrimalityWitness is decide-heavy), so this is a stress test, not the headline."
   },
   "top_confusions": [
     [
-      "term -> apply",
+      "induction -> other",
       3
     ],
     [
-      "have -> induction",
+      "have -> term",
       2
     ],
     [
-      "rw -> induction",
+      "decide -> other",
       2
     ],
     [
-      "other -> term",
-      1
+      "simp -> term",
+      2
+    ],
+    [
+      "have -> simp",
+      2
     ],
     [
       "calc -> term",
+      2
+    ],
+    [
+      "term -> have",
+      2
+    ],
+    [
+      "other -> simp",
+      1
+    ],
+    [
+      "rw -> apply",
       1
     ],
     [
       "have -> calc",
       1
-    ],
-    [
-      "apply -> calc",
-      1
-    ],
-    [
-      "decide -> rw",
-      1
-    ],
-    [
-      "apply -> have",
-      1
-    ],
-    [
-      "term -> rw",
-      1
     ]
   ],
   "errors": [
     {
-      "id": "Basic.encodeCompanion_injective",
-      "true": "other",
+      "id": "Basic.decide_oracle_sound",
+      "true": "have",
       "predicted": "term",
       "top3": [
         [
           "term",
-          0.6509
-        ],
-        [
-          "calc",
-          0.1059
+          0.9387
         ],
         [
           "have",
-          0.0941
+          0.0461
+        ],
+        [
+          "induction",
+          0.0075
         ]
       ],
-      "statement": "theorem encodeCompanion_injective {c c' : Companion} (hb : CompanionBounded c) (hb' : CompanionBounded c') (h : encodeCompanion c = encodeCompanion c') : c = c'"
+      "statement": "theorem decide_oracle_sound (o : SigningOracle) (encode : Companion \u2192 List UInt8) (p : Policy) (signer : PublicKey) (cl : Claim) (sig : Signature) (h : decide o.verify encode p signer cl sig = true) : o.valid signer (encode cl.subject) sig "
     },
     {
-      "id": "EdwardsAssocProof.eval_e1_7",
+      "id": "Basic.attributionBytes_injective",
+      "true": "have",
+      "predicted": "term",
+      "top3": [
+        [
+          "term",
+          0.443
+        ],
+        [
+          "apply",
+          0.1767
+        ],
+        [
+          "rw",
+          0.0989
+        ]
+      ],
+      "statement": "theorem attributionBytes_injective {s t : String} (h : attributionBytes s = attributionBytes t) : s = t"
+    },
+    {
+      "id": "Ed25519Curve.primeP_pos",
+      "true": "decide",
+      "predicted": "other",
+      "top3": [
+        [
+          "other",
+          0.9024
+        ],
+        [
+          "decide",
+          0.0522
+        ],
+        [
+          "rw",
+          0.0263
+        ]
+      ],
+      "statement": "theorem primeP_pos : 0 < primeP"
+    },
+    {
+      "id": "Ed25519Curve.addNumY_comm",
+      "true": "simp",
+      "predicted": "term",
+      "top3": [
+        [
+          "term",
+          0.4488
+        ],
+        [
+          "simp",
+          0.3139
+        ],
+        [
+          "calc",
+          0.0608
+        ]
+      ],
+      "statement": "theorem addNumY_comm (x1 y1 x2 y2 : Int) : addNumY x1 y1 x2 y2 = addNumY x2 y2 x1 y1"
+    },
+    {
+      "id": "Ed25519Curve.addDenX_comm",
+      "true": "simp",
+      "predicted": "term",
+      "top3": [
+        [
+          "term",
+          0.454
+        ],
+        [
+          "simp",
+          0.358
+        ],
+        [
+          "calc",
+          0.0446
+        ]
+      ],
+      "statement": "theorem addDenX_comm (x1 y1 x2 y2 : Int) : addDenX x1 y1 x2 y2 = addDenX x2 y2 x1 y1"
+    },
+    {
+      "id": "Ed25519Curve.addNeg_num",
+      "true": "other",
+      "predicted": "simp",
+      "top3": [
+        [
+          "simp",
+          0.7528
+        ],
+        [
+          "term",
+          0.159
+        ],
+        [
+          "have",
+          0.0342
+        ]
+      ],
+      "statement": "theorem addNeg_num (P : CurvePoint) : addNumX P.x P.y (-P.x) P.y = 0 \u2227 addNumY P.x P.y (-P.x) P.y = P.y * P.y - P.x * P.x \u2227 addDenY P.x P.y (-P.x) P.y = 1 + edD * P.x * P.x * P.y * P.y"
+    },
+    {
+      "id": "Ed25519Curve.addMod_neg_self",
+      "true": "have",
+      "predicted": "simp",
+      "top3": [
+        [
+          "simp",
+          0.4096
+        ],
+        [
+          "have",
+          0.2394
+        ],
+        [
+          "calc",
+          0.1467
+        ]
+      ],
+      "statement": "theorem addMod_neg_self (P : CurvePoint) (invX invY : Int) (hInvY : (addDenY P.x P.y (-P.x) P.y * invY) % primeP = 1) : addMod P (negPoint P) invX invY = (0, 1)"
+    },
+    {
+      "id": "EdwardsAssocProof.eval_e2_7",
       "true": "calc",
       "predicted": "term",
       "top3": [
         [
           "term",
-          0.4152
+          0.4993
         ],
         [
           "calc",
-          0.4008
+          0.2404
         ],
         [
           "have",
-          0.0983
+          0.1382
         ]
       ],
-      "statement": "theorem eval_e1_7 (x1 y1 x2 y2 x3 y3 : ModP) (hP : EdwardsClosure.onCurveModP x1 y1) : evalExpr (assocVars x1 y1 x2 y2 x3 y3) e1Expr7 = ModP.zero"
+      "statement": "theorem eval_e2_7 (x1 y1 x2 y2 x3 y3 : ModP) (hQ : EdwardsClosure.onCurveModP x2 y2) : evalExpr (assocVars x1 y1 x2 y2 x3 y3) e2Expr7 = ModP.zero"
     },
     {
-      "id": "EdwardsAssocProof.eval_fy_zero",
-      "true": "have",
-      "predicted": "calc",
+      "id": "EdwardsAssocProof.eval_e3_7",
+      "true": "calc",
+      "predicted": "term",
       "top3": [
         [
+          "term",
+          0.5903
+        ],
+        [
           "calc",
-          0.4343
+          0.1816
         ],
         [
           "have",
-          0.3148
-        ],
-        [
-          "term",
-          0.2022
-        ]
-      ],
-      "statement": "theorem eval_fy_zero (x1 y1 x2 y2 x3 y3 : ModP) (hP : EdwardsClosure.onCurveModP x1 y1) (hQ : EdwardsClosure.onCurveModP x2 y2) (hR : EdwardsClosure.onCurveModP x3 y3) : evalExpr (assocVars x1 y1 x2 y2 x3 y3) fyExpr = ModP.zero"
-    },
-    {
-      "id": "EdwardsAssocProof.mul_neg_one_left",
-      "true": "apply",
-      "predicted": "calc",
-      "top3": [
-        [
-          "calc",
-          0.2966
-        ],
-        [
-          "term",
-          0.2202
-        ],
-        [
-          "apply",
-          0.1887
-        ]
-      ],
-      "statement": "theorem mul_neg_one_left {a : ModP} : ModP.mul (ModP.ofInt (-1)) a = ModP.neg a"
-    },
-    {
-      "id": "FRES25519.ed448_sig_ne_ed25519_sig",
-      "true": "decide",
-      "predicted": "rw",
-      "top3": [
-        [
-          "rw",
-          0.3644
-        ],
-        [
-          "decide",
-          0.2498
-        ],
-        [
-          "term",
-          0.2005
-        ]
-      ],
-      "statement": "theorem ed448_sig_ne_ed25519_sig : (114 : Nat) \u2260 64"
-    },
-    {
-      "id": "ModPField.val_add",
-      "true": "term",
-      "predicted": "apply",
-      "top3": [
-        [
-          "apply",
-          0.2673
-        ],
-        [
-          "simp",
-          0.2146
-        ],
-        [
-          "term",
-          0.1897
-        ]
-      ],
-      "statement": "theorem val_add (a b : ModP) : (add a b).val = (a.val + b.val) % primeP"
-    },
-    {
-      "id": "ModPField.mul_invOf",
-      "true": "apply",
-      "predicted": "have",
-      "top3": [
-        [
-          "have",
-          0.2667
-        ],
-        [
-          "calc",
-          0.2436
-        ],
-        [
-          "apply",
-          0.1396
-        ]
-      ],
-      "statement": "theorem mul_invOf (a : ModP) (inv : Int) (h : (a.val * inv) % primeP = 1) : mul a (invOf a inv) = one"
-    },
-    {
-      "id": "ModPField.powMod_zero",
-      "true": "term",
-      "predicted": "rw",
-      "top3": [
-        [
-          "rw",
-          0.3467
-        ],
-        [
-          "term",
-          0.3236
-        ],
-        [
-          "apply",
           0.1113
         ]
       ],
-      "statement": "theorem powMod_zero (a : Int) : powMod a 0 = 1"
+      "statement": "theorem eval_e3_7 (x1 y1 x2 y2 x3 y3 : ModP) (hR : EdwardsClosure.onCurveModP x3 y3) : evalExpr (assocVars x1 y1 x2 y2 x3 y3) e3Expr7 = ModP.zero"
     },
     {
-      "id": "PolyNorm.MPow_succ",
+      "id": "EdwardsAssocProof.s_onCurve",
       "true": "term",
-      "predicted": "apply",
-      "top3": [
-        [
-          "apply",
-          0.2511
-        ],
-        [
-          "induction",
-          0.2371
-        ],
-        [
-          "term",
-          0.177
-        ]
-      ],
-      "statement": "theorem MPow_succ (a : ModP) (n : Nat) : MPow a (n + 1) = ModP.mul a (MPow a n)"
-    },
-    {
-      "id": "PolyNorm.prodPows_zip_add",
-      "true": "induction",
       "predicted": "have",
       "top3": [
         [
           "have",
-          0.4421
-        ],
-        [
-          "induction",
-          0.286
+          0.8567
         ],
         [
           "calc",
-          0.2227
-        ]
-      ],
-      "statement": "theorem prodPows_zip_add (vs : List ModP) (es1 es2 : List Nat) (h1 : es1.length = vs.length) (h2 : es2.length = vs.length) : prodPows (sumLists (List.zip vs es1) (List.zip vs es2)) = ModP.mul (prodPows (List.zip vs es1)) (prodPows (List.zip"
-    },
-    {
-      "id": "PolyNorm.evalMono_mul",
-      "true": "have",
-      "predicted": "induction",
-      "top3": [
+          0.1194
+        ],
         [
           "induction",
-          0.7504
-        ],
+          0.0157
+        ]
+      ],
+      "statement": "theorem s_onCurve (x1 y1 x2 y2 inv12X inv12Y : ModP) (hP : EdwardsClosure.onCurveModP x1 y1) (hQ : EdwardsClosure.onCurveModP x2 y2) (hX : ModP.mul (dx12Val x1 y1 x2 y2) inv12X = ModP.one) (hY : ModP.mul (dy12Val x1 y1 x2 y2) inv12Y = ModP."
+    },
+    {
+      "id": "EdwardsAssocProof.t_onCurve",
+      "true": "term",
+      "predicted": "have",
+      "top3": [
         [
           "have",
-          0.1215
+          0.875
         ],
         [
           "calc",
-          0.049
-        ]
-      ],
-      "statement": "theorem evalMono_mul (vars : V \u2192 ModP) (m n : Mono) : evalMono vars (monoMul m n) = ModP.mul (evalMono vars m) (evalMono vars n)"
-    },
-    {
-      "id": "PolyNorm.eval_eq_of_norm_eq",
-      "true": "rw",
-      "predicted": "induction",
-      "top3": [
+          0.0998
+        ],
         [
           "induction",
-          0.4997
+          0.0164
+        ]
+      ],
+      "statement": "theorem t_onCurve (x2 y2 x3 y3 inv23X inv23Y : ModP) (hQ : EdwardsClosure.onCurveModP x2 y2) (hR : EdwardsClosure.onCurveModP x3 y3) (hX : ModP.mul (dx23Val x2 y2 x3 y3) inv23X = ModP.one) (hY : ModP.mul (dy23Val x2 y2 x3 y3) inv23Y = ModP."
+    },
+    {
+      "id": "ModPField.primeP_pos",
+      "true": "decide",
+      "predicted": "other",
+      "top3": [
+        [
+          "other",
+          0.9024
+        ],
+        [
+          "decide",
+          0.0522
+        ],
+        [
+          "rw",
+          0.0263
+        ]
+      ],
+      "statement": "theorem primeP_pos : 0 < primeP"
+    },
+    {
+      "id": "ModPField.mod_neg_mod",
+      "true": "have",
+      "predicted": "simp",
+      "top3": [
+        [
+          "simp",
+          0.7542
+        ],
+        [
+          "calc",
+          0.1103
         ],
         [
           "term",
-          0.2349
-        ],
-        [
-          "have",
-          0.1266
+          0.0366
         ]
       ],
-      "statement": "theorem eval_eq_of_norm_eq (vars : V \u2192 ModP) (e1 e2 : Expr) (h : normExpr e1 = normExpr e2) : evalExpr vars e1 = evalExpr vars e2"
+      "statement": "theorem mod_neg_mod (p a : Int) : (- (a % p)) % p = (-a) % p"
     },
     {
-      "id": "PolyNorm7.MPow_succ",
-      "true": "term",
+      "id": "ModPField.one_mul",
+      "true": "rw",
       "predicted": "apply",
       "top3": [
         [
           "apply",
-          0.2511
-        ],
-        [
-          "induction",
-          0.2371
+          0.4134
         ],
         [
           "term",
-          0.177
+          0.2448
+        ],
+        [
+          "rw",
+          0.233
         ]
       ],
-      "statement": "theorem MPow_succ (a : ModP) (n : Nat) : MPow a (n + 1) = ModP.mul a (MPow a n)"
+      "statement": "theorem one_mul (a : ModP) : mul one a = a"
     },
     {
-      "id": "PolyNorm7.eval_eq_of_norm_eq",
-      "true": "rw",
-      "predicted": "induction",
+      "id": "ModPField.powMod_eq",
+      "true": "induction",
+      "predicted": "other",
       "top3": [
         [
-          "induction",
-          0.4997
+          "other",
+          0.6916
+        ],
+        [
+          "decide",
+          0.0573
         ],
         [
           "term",
-          0.2349
+          0.0546
+        ]
+      ],
+      "statement": "theorem powMod_eq (a : Int) (n : Nat) : powMod a n = (a ^ n) % primeP"
+    },
+    {
+      "id": "PowModBin.pow_mod_pow",
+      "true": "induction",
+      "predicted": "other",
+      "top3": [
+        [
+          "other",
+          0.6946
+        ],
+        [
+          "calc",
+          0.1336
+        ],
+        [
+          "simp",
+          0.0514
+        ]
+      ],
+      "statement": "theorem pow_mod_pow (a : Int) (n : Nat) : ((a % primeP) ^ n) % primeP = (a ^ n) % primeP"
+    },
+    {
+      "id": "PowModBin.powModBin_odd_eq",
+      "true": "have",
+      "predicted": "calc",
+      "top3": [
+        [
+          "calc",
+          0.5302
         ],
         [
           "have",
-          0.1266
-        ]
-      ],
-      "statement": "theorem eval_eq_of_norm_eq (vars : V \u2192 ModP) (e1 e2 : Expr) (h : normExpr e1 = normExpr e2) : evalExpr vars e1 = evalExpr vars e2"
-    },
-    {
-      "id": "Calibration.miss_bound_le_alpha",
-      "true": "have",
-      "predicted": "induction",
-      "top3": [
+          0.3723
+        ],
         [
           "induction",
-          0.6662
-        ],
-        [
-          "other",
-          0.2898
-        ],
-        [
-          "term",
-          0.0127
+          0.0348
         ]
       ],
-      "statement": "theorem miss_bound_le_alpha {k n : Nat} {\u03b1 : Rat} (h : (k : Rat) \u2264 \u03b1 * (n + 1)) : (k : Rat) / (n + 1) \u2264 \u03b1"
+      "statement": "theorem powModBin_odd_eq (base acc : Int) (e2 : Nat) : (((acc * base) % primeP) * (((base * base) % primeP) ^ e2)) % primeP = (acc * base ^ (2 * e2 + 1)) % primeP"
+    },
+    {
+      "id": "PowModBinGen.pow_mod_pow_gen",
+      "true": "induction",
+      "predicted": "other",
+      "top3": [
+        [
+          "other",
+          0.5876
+        ],
+        [
+          "calc",
+          0.179
+        ],
+        [
+          "have",
+          0.0804
+        ]
+      ],
+      "statement": "theorem pow_mod_pow_gen (m a : Int) (n : Nat) : ((a % m) ^ n) % m = (a ^ n) % m"
     }
   ],
   "limits": [

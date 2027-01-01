@@ -17,6 +17,13 @@ assert not (splits["train"] & splits["val"])
 assert not (splits["train"] & splits["test"])
 assert not (splits["val"] & splits["test"])
 assert (len(splits["train"]), len(splits["val"]), len(splits["test"])) == (179, 44, 54)
+# v0.1.1: identical statements grouped into one split, hashes present.
+by_hash = {}
+for r in rows:
+    assert r["fully_qualified_name"] and r["statement_sha256"] and r["source_file"]
+    by_hash.setdefault(r["statement_sha256"], set()).add(r["split"])
+assert all(len(v) == 1 for v in by_hash.values()), "identical statement crosses splits"
+assert len(by_hash) == 260
 
 main = receipt["main_model"]["test"]
 maj = receipt["majority_baseline_test"]
