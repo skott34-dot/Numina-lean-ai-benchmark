@@ -12,7 +12,7 @@ generate or repair proofs. It shows train/eval discipline on real data.
 
 Attribution: Samuel J. Kott, Founder, CEO, and Principal Investigator,
 SK Consulting LLC dba Numina Labs. Corpus: 277 machine-checked Lean theorem
-declarations (272 numina-auth-model + 5 lean-sightline), verified 2026-12-18.
+declarations (272 numina-auth-model + 5 lean-sightline), verified 2026-12-18; v0.1.1 grouped-split rerun 2027-01-01.
 
 Deterministic: fixed seed, no network, no downloads, NumPy only.
 Usage: python3 train_eval.py [--corpus-root PATH ...] [--out DIR]
@@ -28,10 +28,10 @@ from pathlib import Path
 import numpy as np
 
 SEED = 42
-HOME = Path.home()
+REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_ROOTS = [
-    HOME / "workspace/numina-auth-model/NuminaAuth",
-    HOME / "workspace/numina-production/lean-sightline/Sightline",
+    REPO_ROOT / "lean/auth-model/NuminaAuth",
+    REPO_ROOT / "lean/sightline/Sightline",
 ]
 # Label grouping: rare first tactics fold into "other" (11 examples).
 KEEP = ["term", "have", "decide", "rw", "induction", "calc", "simp", "apply"]
@@ -51,7 +51,7 @@ def extract_corpus(roots):
     for root in roots:
         for path in sorted(root.glob("*.lean")):
             text = path.read_text(errors="ignore")
-            sources.append({"path": str(path), "sha256": sha256_file(path)})
+            sources.append({"path": str(path.relative_to(REPO_ROOT)) if path.is_relative_to(REPO_ROOT) else str(path), "sha256": sha256_file(path)})
             clean = re.sub(r"/-.*?-/", "", text, flags=re.S)  # strip block comments
             clean = re.sub(r"--[^\n]*", "", clean)  # strip line comments
             matches = list(DECL.finditer(clean))
@@ -128,6 +128,25 @@ def stratified_split(labels, frac, rng):
         k = max(1, round(len(idx) * frac)) if len(idx) > 2 else 0
         held += idx[:k]
         rest += idx[k:]
+    return sorted(rest), sorted(held)
+
+
+def grouped_stratified_split(records, indices, frac, rng):
+    """Split indices so identical statements (same statement_sha256) stay together."""
+    groups = {}
+    for i in indices:
+        key = hashlib.sha256(records[i]["statement"].encode()).hexdigest()
+        groups.setdefault(key, []).append(i)
+    group_list = [groups[k] for k in sorted(groups)]
+    order = rng.permutation(len(group_list))
+    group_list = [group_list[i] for i in order]
+    target = round(len(indices) * frac)
+    held, rest = [], []
+    for g in group_list:
+        if len(held) + len(g) <= target or not held:
+            held += g
+        else:
+            rest += g
     return sorted(rest), sorted(held)
 
 
@@ -286,13 +305,15 @@ def main():
     class_counts = dict(collections.Counter(labels))
     module_counts = dict(collections.Counter(r["module"] for r in records))
 
-    rng = np.random.default_rng(SEED)
-    train_idx, test_idx = stratified_split(labels_idx, 0.20, rng)
-    sub_labels = [labels_idx[i] for i in train_idx]
-    tr_rel, va_rel = stratified_split(sub_labels, 0.20, rng)
-    tr = [train_idx[i] for i in tr_rel]
-    va = [train_idx[i] for i in va_rel]
-    te = test_idx
+    # v0.1.1: use the published grouped splits from benchmark/theorems.jsonl
+    # (identical statements grouped into one split; see generate_benchmark.py).
+    bench = [json.loads(l) for l in
+             (REPO_ROOT / "benchmark/theorems.jsonl").read_text().splitlines() if l.strip()]
+    split_of = {r["id"]: r["split"] for r in bench}
+    assert set(split_of) == {r["id"] for r in records}, "benchmark ids != corpus ids"
+    tr = [i for i, r in enumerate(records) if split_of[r["id"]] == "train"]
+    va = [i for i, r in enumerate(records) if split_of[r["id"]] == "val"]
+    te = [i for i, r in enumerate(records) if split_of[r["id"]] == "test"]
     assert not (set(tr) & set(va)) and not (set(tr) & set(te)) and not (set(va) & set(te))
 
     # Majority-class baseline on the same test set.
@@ -335,9 +356,8 @@ def main():
     hold_modules = ["PrimalityWitness", "Calibration"]
     g_te = [i for i, r in enumerate(records) if r["module"] in hold_modules]
     g_tr_all = [i for i, r in enumerate(records) if r["module"] not in hold_modules]
-    g_labels = [labels_idx[i] for i in g_tr_all]
-    g_tr_rel, g_va_rel = stratified_split(g_labels, 0.20, np.random.default_rng(SEED))
-    g_tr = [g_tr_all[i] for i in g_tr_rel]; g_va = [g_tr_all[i] for i in g_va_rel]
+    g_tr, g_va = grouped_stratified_split(records, g_tr_all, 0.20,
+                                          np.random.default_rng(SEED))
     Xg = featurize(records)
     mu, sd = Xg[g_tr].mean(0), Xg[g_tr].std(0); sd[sd < 1e-9] = 1.0
     Xg[:, 4096:] = (Xg[:, 4096:] - mu[4096:]) / sd[4096:]
@@ -347,7 +367,8 @@ def main():
     receipt = {
         "project": "Lean proof first-move classifier (bridge project v0)",
         "attribution": "Samuel J. Kott, Founder, CEO, and Principal Investigator, SK Consulting LLC dba Numina Labs",
-        "date": "2026-12-18",
+        "date": "2027-01-01",
+        "version": "v0.1.1 grouped-split correction rerun (supersedes 2026-12-18 Stage 0 receipt; v0.1.0 tag unchanged)",
         "task": "Predict first proof move (tactic family or term proof) from theorem statement text only",
         "what_was_trained": "Small MLP (4096 hashed n-gram features + structural features -> 128 hidden -> 9 classes) and linear softmax baseline, implemented and trained from scratch in NumPy with Adam, class-weighted cross-entropy, early stopping on validation macro-F1",
         "what_was_not_trained": "No LLM training. No fine-tuning. No pretrained weights. No proof generation or repair. Numina owns 0 LLMs.",
@@ -356,8 +377,8 @@ def main():
             "n_examples": len(records), "classes": classes, "class_counts": class_counts,
             "module_counts": module_counts, "source_files": sources,
             "split": {"seed": SEED, "train": len(tr), "val": len(va), "test": len(te),
-                      "method": "stratified by label; test untouched during model selection"},
-            "leakage_controls": "Theorem name removed from features in main model; module feature only in ablation; statement text only, proof body never a feature",
+                      "method": "grouped by statement_sha256 (identical statements in one split), label proportions matched, seed 42; published in benchmark/theorems.jsonl; test untouched during model selection"},
+            "leakage_controls": "Theorem name removed from features in main model; module feature only in ablation; statement text only, proof body never a feature; identical statement text grouped into a single split (260 unique statements, 0 cross-split)",
         },
         "majority_baseline_test": {k: maj[k] for k in ("accuracy", "top3_accuracy", "macro_f1", "log_loss")},
         "main_model": {**info, "test": main_metrics},
