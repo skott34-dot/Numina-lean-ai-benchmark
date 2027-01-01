@@ -1,0 +1,19 @@
+name: Label dispute
+description: A first-proof-move label is wrong or ambiguous.
+title: "[label] "
+labels: ["label"]
+body:
+  - type: input
+    id: record
+    attributes:
+      label: Record id or fully qualified name
+      placeholder: Basic.accept_iff
+    validations:
+      required: true
+  - type: textarea
+    id: dispute
+    attributes:
+      label: Current label and why it is wrong or ambiguous
+      description: Quote the proof opening from source and state the label you expected.
+    validations:
+      required: true

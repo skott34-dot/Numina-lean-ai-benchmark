@@ -1,0 +1,26 @@
+name: Theorem review
+description: A statement does not mean what it appears to mean, or a proof is fragile or non-idiomatic.
+title: "[theorem] "
+labels: ["theorem-review"]
+body:
+  - type: input
+    id: theorem
+    attributes:
+      label: Fully qualified theorem name
+      placeholder: NuminaAuth.accept_iff
+    validations:
+      required: true
+  - type: textarea
+    id: concern
+    attributes:
+      label: Concern
+      description: What the statement actually says versus what it appears to say, or the proof quality issue. Quote the exact statement.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested statement or proof
+      description: Optional. A corrected statement or idiomatic proof sketch.
+    validations:
+      required: false
