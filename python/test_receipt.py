@@ -3,9 +3,9 @@
 import json
 from pathlib import Path
 
-HERE = Path(__file__).parent
-receipt = json.loads((HERE / "results/receipt.json").read_text())
-rows = [json.loads(l) for l in (HERE / "results/dataset.jsonl").read_text().splitlines()]
+ROOT = Path(__file__).resolve().parent.parent
+receipt = json.loads((ROOT / "results/stage0-receipt.json").read_text())
+rows = [json.loads(l) for l in (ROOT / "benchmark/theorems.jsonl").read_text().splitlines()]
 
 assert receipt["data"]["n_examples"] == 277, "corpus must be the verified 277"
 assert len(rows) == 277
